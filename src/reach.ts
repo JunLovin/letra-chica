@@ -5,7 +5,8 @@ export type Reach = {
   remote: boolean;
   anywhere: boolean;
   countries: string[];
-  evidence: string[];
+  places: string[];
+  quotes: string[];
 };
 
 const REMOTE =
@@ -25,7 +26,8 @@ const PLACE_LIKE = /^[A-Z][\p{L}.'-]*( [A-Z][\p{L}.'-]*){0,2}$/u;
 
 export function reach(posting: Pick<Posting, 'title' | 'places' | 'workplace' | 'text'>): Reach {
   const lines = posting.text.split('\n');
-  const evidence = new Set<string>();
+  const places = new Set<string>();
+  const quotes = new Set<string>();
   const fromPlaces = new Set<string>();
   const regionsInPlaces = new Set<string>();
   let namedPlaces = 0;
@@ -33,13 +35,13 @@ export function reach(posting: Pick<Posting, 'title' | 'places' | 'workplace' | 
   let anywherePlaces = false;
   let anywhereText = false;
 
-  const places = [...posting.places, ...locationLines(lines)].map((place) => ({
+  const read = [...posting.places, ...locationLines(lines)].map((place) => ({
     place,
     plain: normal(place),
     ...placesIn(place),
   }));
-  const somewhereNamed = places.some(({ named }) => named.length);
-  for (const { place, plain, named, wider: region } of places) {
+  const somewhereNamed = read.some(({ named }) => named.length);
+  for (const { place, plain, named, wider: region } of read) {
     const grouping =
       somewhereNamed && !named.length && region.includes('US') && !REMOTE.test(plain);
     const wider = grouping ? [] : region;
@@ -50,7 +52,7 @@ export function reach(posting: Pick<Posting, 'title' | 'places' | 'workplace' | 
     else if (ANYWHERE.test(plain)) anywherePlaces = true;
     else if (/[a-z]{2}/.test(plain.replace(VAGUE, ''))) fromPlaces.add(ELSEWHERE);
     else continue;
-    evidence.add(place);
+    places.add(place);
   }
   const titled = placesIn(posting.title);
   if (
@@ -60,14 +62,14 @@ export function reach(posting: Pick<Posting, 'title' | 'places' | 'workplace' | 
     for (const code of titled.wider) regionsInPlaces.add(code);
     namedPlaces += titled.named.length;
     for (const code of [...titled.named, ...titled.wider]) fromPlaces.add(code);
-    evidence.add(posting.title);
+    places.add(posting.title);
   }
   for (const sentence of statements(lines)) {
     const found = countriesIn(sentence);
     if (found.length) for (const code of found) fromText.add(code);
     else if (ANYWHERE.test(normal(sentence))) anywhereText = true;
     else continue;
-    evidence.add(sentence);
+    quotes.add(sentence.trim());
   }
 
   const narrower =
@@ -84,7 +86,8 @@ export function reach(posting: Pick<Posting, 'title' | 'places' | 'workplace' | 
     remote: remote || anywhere,
     anywhere,
     countries: [...countries].sort(),
-    evidence: [...evidence].map((text) => text.slice(0, 200)).slice(0, 4),
+    places: [...places].slice(0, 4),
+    quotes: [...quotes].map((quote) => quote.slice(0, 280)).slice(0, 3),
   };
 }
 

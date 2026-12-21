@@ -22,7 +22,8 @@ const reach = (remote: boolean, anywhere: boolean, countries: string[]): Reach =
   remote,
   anywhere,
   countries,
-  evidence: ['why'],
+  places: ['Remote'],
+  quotes: ['why'],
 });
 
 test('merges copies of one job and counts it once per country', () => {
@@ -38,7 +39,7 @@ test('merges copies of one job and counts it once per country', () => {
   const engineer = openings.get('lever/acme/engineer');
   assert.deepEqual(engineer?.countries, ['EC', 'PE']);
   assert.equal(engineer?.published, '2026-11-01');
-  assert.deepEqual(openings.get('lever/nimbus/lawyer')?.evidence, []);
+  assert.deepEqual(openings.get('lever/nimbus/lawyer')?.quotes, []);
 
   const summary = summarize(5, openings.values());
   assert.equal(summary.postings, 5);

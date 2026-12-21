@@ -50,7 +50,7 @@ For every posting, Letra Chica works out the countries someone could take it fro
 
 Copies of one job, the same company and title, count once.
 
-It writes `data/countries.json`, with the remote jobs open to each of the 19 Spanish- and Portuguese-speaking Latin American countries, the local jobs in it and the companies behind them, and `data/open.jsonl.gz`, every job open to at least one of them, with the places and sentences that decided it.
+It writes `data/countries.json`, with the remote jobs open to each of the 19 Spanish- and Portuguese-speaking Latin American countries, the local jobs in it and the companies behind them, and `data/jobs.json`, every job open to at least one of them, with the places and sentences that decided it.
 
 ### History
 
@@ -60,7 +60,7 @@ A long-open job is not proof of a ghost job, since some roles hire all year, but
 
 ### Every day
 
-`.github/workflows/daily.yml` runs at 10:23 UTC: it fetches yesterday's history from the repository's `data` release, collects every board, counts the countries and replaces the release's `history.jsonl.gz`, `countries.json` and `open.jsonl.gz`. A failed day leaves yesterday's files in place.
+`.github/workflows/daily.yml` runs at 10:23 UTC: it fetches yesterday's history from the repository's `data` release, collects every board, counts the countries and replaces the release's `history.jsonl.gz`, `countries.json` and `jobs.json`. A failed day leaves yesterday's files in place.
 
 ### How often it is right
 

@@ -37,4 +37,4 @@ jobs:
           gh release view data > /dev/null 2>&1 ||
             gh release create data --title "Daily data" --latest=false \
               --notes "The latest collection, replaced every day."
-          gh release upload data data/history.jsonl.gz data/countries.json data/open.jsonl.gz --clobber
+          gh release upload data data/history.jsonl.gz data/countries.json data/jobs.json --clobber

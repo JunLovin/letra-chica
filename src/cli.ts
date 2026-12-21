@@ -92,12 +92,36 @@ async function countCountries(file: string, day: string) {
     opening.days = daysOpen(seen, day);
     opening.reposts = seen.reposts;
   }
-  const out = lines('data/open.jsonl.gz');
-  for (const { board, evidence, ...opening } of openings.values()) {
-    const countries = openTo(opening);
-    if (countries.length) out.write({ ...opening, countries, evidence });
-  }
-  await out.close();
+  const jobs = [...openings.values()]
+    .filter((opening) => openTo(opening).length)
+    .map(
+      ({
+        company,
+        title,
+        team,
+        url,
+        days,
+        reposts,
+        remote,
+        anywhere,
+        countries,
+        places,
+        quotes,
+      }) => ({
+        company,
+        title,
+        team,
+        url,
+        days,
+        reposts,
+        remote,
+        anywhere,
+        countries: anywhere ? [] : openTo({ anywhere, countries }),
+        places,
+        quotes,
+      }),
+    );
+  writeFileSync('data/jobs.json', JSON.stringify(jobs));
   const summary = { day, ...summarize(postings, openings.values()) };
   writeFileSync('data/countries.json', `${JSON.stringify(summary, null, 2)}\n`);
 
@@ -112,7 +136,7 @@ async function countCountries(file: string, day: string) {
     console.log(
       `${names.of(code)?.padEnd(22)} ${String(tally.remote).padStart(6)} remote (${share(tally.remote)})  ${String(tally.stale).padStart(5)} open 90+ days  ${String(tally.local).padStart(5)} local  ${String(tally.companies).padStart(5)} companies`,
     );
-  console.log(`wrote data/countries.json, data/open.jsonl.gz and ${HISTORY} in ${seconds()} s`);
+  console.log(`wrote data/countries.json, data/jobs.json and ${HISTORY} in ${seconds()} s`);
 }
 
 async function* read<T>(file: string): AsyncGenerator<T> {
