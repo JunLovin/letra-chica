@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "23 10 * * *"
   workflow_dispatch:
+    inputs:
+      collect:
+        description: Collect today's postings; otherwise publish the page with the last data
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -21,6 +26,7 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     env:
       GH_TOKEN: ${{ github.token }}
+      COLLECT: ${{ github.event_name != 'workflow_dispatch' || inputs.collect }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
@@ -30,19 +36,28 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Fetch yesterday's history
+        if: env.COLLECT == 'true'
         run: |
           mkdir -p data
           if gh release view data > /dev/null 2>&1; then
             gh release download data --pattern history.jsonl.gz --dir data
           fi
-      - run: pnpm collect
-      - run: pnpm countries
+      - if: env.COLLECT == 'true'
+        run: pnpm collect
+      - if: env.COLLECT == 'true'
+        run: pnpm countries
       - name: Publish today's data
+        if: env.COLLECT == 'true'
         run: |
           gh release view data > /dev/null 2>&1 ||
             gh release create data --title "Daily data" --latest=false \
               --notes "The latest collection, replaced every day."
           gh release upload data data/history.jsonl.gz data/countries.json data/jobs.json --clobber
+      - name: Fetch the last data
+        if: env.COLLECT != 'true'
+        run: |
+          mkdir -p data
+          gh release download data --pattern jobs.json --pattern countries.json --dir data
       - run: pnpm site
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
