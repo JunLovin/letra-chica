@@ -32,6 +32,8 @@ test('merges copies of one job and counts it once per country', () => {
   open(openings, posting('acme', 'Designer', '2026-12-02'), reach(true, true, []));
   open(openings, posting('orbit', 'Analyst', '2026-12-03'), reach(false, false, ['EC']));
   open(openings, posting('nimbus', 'Lawyer', '2026-12-04'), reach(true, false, ['US']));
+  const designer = openings.get('lever/acme/designer');
+  if (designer) designer.days = 120;
 
   const engineer = openings.get('lever/acme/engineer');
   assert.deepEqual(engineer?.countries, ['EC', 'PE']);
@@ -43,8 +45,8 @@ test('merges copies of one job and counts it once per country', () => {
   assert.equal(summary.openings, 4);
   assert.equal(summary.remote, 3);
   assert.equal(summary.anywhere, 1);
-  assert.deepEqual(summary.countries.EC, { remote: 2, local: 1, companies: 2 });
-  assert.deepEqual(summary.countries.PE, { remote: 2, local: 0, companies: 1 });
-  assert.deepEqual(summary.countries.BR, { remote: 1, local: 0, companies: 1 });
+  assert.deepEqual(summary.countries.EC, { remote: 2, local: 1, companies: 2, stale: 1 });
+  assert.deepEqual(summary.countries.PE, { remote: 2, local: 0, companies: 1, stale: 1 });
+  assert.deepEqual(summary.countries.BR, { remote: 1, local: 0, companies: 1, stale: 1 });
   assert.equal(summary.countries.US, undefined);
 });
