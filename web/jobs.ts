@@ -80,7 +80,7 @@ export function escapeHtml(text: string) {
   return text.replace(/[&<>"']/g, (char) => ESCAPES[char] ?? char);
 }
 
-const OPEN_WORDS = [
+const REGION_WORDS = [
   'latam',
   'lat am',
   'latin america',
@@ -93,6 +93,9 @@ const OPEN_WORDS = [
   'centroamerica',
   'americas',
   'amer',
+];
+
+const ANYWHERE_WORDS = [
   'anywhere',
   'worldwide',
   'world wide',
@@ -105,13 +108,12 @@ const OPEN_WORDS = [
   'cualquier pais',
 ];
 
-export function highlighter(country: string) {
+export function highlighter(country: string, anywhere = true) {
   const names = ['es', 'en', 'pt'].flatMap(
     (language) => new Intl.DisplayNames([language], { type: 'region' }).of(country) ?? [],
   );
-  const words = [...new Set([...names.map(normal), ...OPEN_WORDS])].sort(
-    (a, b) => b.length - a.length,
-  );
+  const open = anywhere ? [...REGION_WORDS, ...ANYWHERE_WORDS] : REGION_WORDS;
+  const words = [...new Set([...names.map(normal), ...open])].sort((a, b) => b.length - a.length);
   const pattern = new RegExp(
     `(?<![\\p{L}])(${words.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}])`,
     'gu',

@@ -75,4 +75,5 @@ test('marks the words that open a job to the country, safely', () => {
   );
   assert.equal(mark('Trabajo remoto desde Perú'), 'Trabajo remoto desde Perú');
   assert.equal(mark('Remote - LATAM'), 'Remote - <mark>LATAM</mark>');
+  assert.equal(highlighter('EC', false)('Global Head, LATAM'), 'Global Head, <mark>LATAM</mark>');
 });

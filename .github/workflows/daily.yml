@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency: daily
 
@@ -14,6 +16,9 @@ jobs:
   collect:
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -38,3 +43,9 @@ jobs:
             gh release create data --title "Daily data" --latest=false \
               --notes "The latest collection, replaced every day."
           gh release upload data data/history.jsonl.gz data/countries.json data/jobs.json --clobber
+      - run: pnpm site
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -18,7 +18,7 @@ const PAGE = 30;
 const SHOWN_PER_COMPANY = 3;
 const METHOD = 'https://github.com/JunLovin/letra-chica#how-often-it-is-right';
 
-const data = new URL(import.meta.env.VITE_DATA_URL ?? '/', location.href);
+const data = new URL(import.meta.env.VITE_DATA_URL ?? './', location.href);
 const names = new Intl.DisplayNames(['es'], { type: 'region' });
 const count = new Intl.NumberFormat('es', { useGrouping: 'always' });
 const element = <T extends HTMLElement = HTMLElement>(id: string) =>
@@ -52,6 +52,7 @@ const filter: Filter = { country: firstCountry(), kind: 'remote', query: '', rec
 const expanded = new Set<string>();
 let shown = PAGE;
 let mark = highlighter(filter.country);
+let markTitle = highlighter(filter.country, false);
 
 country.value = filter.country;
 element('method').innerHTML =
@@ -61,6 +62,7 @@ render();
 country.addEventListener('change', () => {
   filter.country = country.value;
   mark = highlighter(filter.country);
+  markTitle = highlighter(filter.country, false);
   const url = new URL(location.href);
   url.searchParams.set('pais', filter.country.toLowerCase());
   history.replaceState(null, '', url);
@@ -168,7 +170,7 @@ function roleHtml(job: Job) {
       ? `<p class="fine">Ubicación: ${job.places.map(mark).join(' / ')}</p>`
       : '';
   return `<li class="role">
-    <a class="title" href="${escapeHtml(url)}" target="_blank" rel="noopener">${mark(job.title)}</a>
+    <a class="title" href="${escapeHtml(url)}" target="_blank" rel="noopener">${markTitle(job.title)}</a>
     <p class="meta"><span${old ? ' class="warn"' : ''}>Publicado ${age(job.days)}</span>${reposts}</p>
     ${fine}
   </li>`;
