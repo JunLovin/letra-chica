@@ -2,17 +2,20 @@
 
 Which remote jobs you can take from your country, read every day from the public job boards of thousands of companies.
 
+**[junlovin.github.io/letra-chica](https://junlovin.github.io/letra-chica/)**
+
+<img src="docs/page.png" alt="Letra Chica for Ecuador: 2,329 remote jobs take someone who lives there, 6 in every 100, listed by company with the fine print that decided each one highlighted" width="560">
+
 A remote job is rarely open to the whole world. Most are remote inside one country, a few are open to "LATAM" or "the Americas", and the posting says so in its location, its office list or a line deep in the description. Job sites filter by region at best. Letra Chica, Latin American Spanish for "the fine print", reads every posting and works out the countries you can take it from, so someone in Quito or Lima can see which companies would hire them today, and how long each posting has been open.
 
-## Status
+## How it works
 
-Phase 4 of 5: every posting is read every day, the countries it is open to are worked out, each job's history is kept, and a page shows the jobs open to your country.
+Every morning Letra Chica:
 
-1. Collect the postings.
-2. Work out the countries each posting is open to.
-3. Keep a daily history, to tell fresh postings from stale ones.
-4. The map: pick your country, see who hires from it.
-5. Launch.
+1. collects every posting from the public job boards of about 9,900 companies;
+2. works out the countries each posting is open to;
+3. updates each job's history, to tell fresh jobs from stale and reposted ones;
+4. rebuilds the page with the day's jobs and publishes it.
 
 ## Collect
 
@@ -60,7 +63,7 @@ A long-open job is not proof of a ghost job, since some roles hire all year, but
 
 ### Every day
 
-`.github/workflows/daily.yml` runs at 10:23 UTC: it fetches yesterday's history from the repository's `data` release, collects every board, counts the countries and replaces the release's `history.jsonl.gz`, `countries.json` and `jobs.json`. A failed day leaves yesterday's files in place.
+`.github/workflows/daily.yml` runs at 10:23 UTC: it fetches yesterday's history from the repository's `data` release, collects every board, counts the countries and replaces the release's `history.jsonl.gz`, `countries.json` and `jobs.json`. Then `pnpm site` builds the page with the day's data and the workflow publishes it on GitHub Pages. A failed day leaves yesterday's files and page in place.
 
 ### How often it is right
 
@@ -82,7 +85,7 @@ Precision is what a job seeker relies on: when Letra Chica says a job takes Ecua
 
 ```sh
 pnpm dev     # reads data/countries.json and data/jobs.json
-pnpm build   # VITE_DATA_URL=https://… points the page at the published data
+pnpm site    # builds the page with them into dist/
 ```
 
 Pick the country you live in and the page says how many remote jobs take someone from there, as a share of every remote job read, then lists them by company, freshest first. Each job shows how long it has been up, how often it was reposted and the fine print that decided it, with the words that open it to your country marked. A second tab lists the jobs with an office in your country: a job that is not remote counts only where its board places an office, since its description talks about clients, teams and scope far more often than about where you may live.
@@ -100,6 +103,7 @@ The page is plain TypeScript with no framework. Its one typeface, Instrument San
 pnpm check      # Biome and TypeScript
 pnpm test       # node --test
 pnpm build      # the page, into dist/
+pnpm site       # the page with today's data and its sharing image, ready to publish
 pnpm evaluate   # the country rules against the labeled postings; needs data/postings.jsonl.gz
 ```
 
