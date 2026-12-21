@@ -1,10 +1,14 @@
 :root {
+  color-scheme: light;
   --paper: #f3f4ef;
   --ink: #18204a;
   --graphite: #5b6170;
   --marker: #e9f542;
   --stamp: #c42e2e;
   --rule: #d8dacf;
+  --field: #fff;
+  --on-marker: #18204a;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2318204a' stroke-width='1.6'/%3E%3C/svg%3E");
 
   color: var(--ink);
   background: var(--paper);
@@ -12,6 +16,17 @@
   font-size: 100%;
   line-height: 1.5;
   -webkit-text-size-adjust: 100%;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #121833;
+  --ink: #e9ebe2;
+  --graphite: #a6acbb;
+  --stamp: #ff7a7a;
+  --rule: #2d3560;
+  --field: #19214a;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23e9ebe2' stroke-width='1.6'/%3E%3C/svg%3E");
 }
 
 * {
@@ -71,10 +86,7 @@ a:hover {
   border: 1.5px solid var(--ink);
   border-radius: 3px;
   appearance: none;
-  background:
-    var(--paper)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2318204a' stroke-width='1.6'/%3E%3C/svg%3E")
-    no-repeat right 0.55rem center / 0.65rem;
+  background: var(--paper) var(--chevron) no-repeat right 0.55rem center / 0.65rem;
   color: var(--ink);
   font: inherit;
   font-weight: 600;
@@ -147,7 +159,7 @@ a:hover {
   padding: 0.7rem 0.85rem;
   border: 1.5px solid var(--ink);
   border-radius: 3px;
-  background: #fff;
+  background: var(--field);
   color: var(--ink);
   font: inherit;
 }
@@ -263,7 +275,7 @@ mark {
   padding-inline: 0.12em;
   border-radius: 2px;
   background: var(--marker);
-  color: var(--ink);
+  color: var(--on-marker);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
@@ -312,4 +324,37 @@ mark {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+.tools {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.theme {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  place-items: center;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.theme svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.theme .sun,
+:root[data-theme="dark"] .theme .moon {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme .sun {
+  display: block;
 }

@@ -24,6 +24,18 @@ const count = new Intl.NumberFormat('es', { useGrouping: 'always' });
 const element = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById(id) as T;
 
+const theme = element<HTMLButtonElement>('theme');
+const darkSystem = matchMedia('(prefers-color-scheme: dark)');
+showTheme(document.documentElement.dataset.theme ?? 'light');
+theme.addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('theme', next);
+  showTheme(next);
+});
+darkSystem.addEventListener('change', ({ matches }) => {
+  if (!localStorage.getItem('theme')) showTheme(matches ? 'dark' : 'light');
+});
+
 const country = element<HTMLSelectElement>('country');
 const search = element<HTMLInputElement>('search');
 const remote = element<HTMLButtonElement>('remote');
@@ -174,6 +186,17 @@ function roleHtml(job: Job) {
     <p class="meta"><span${old ? ' class="warn"' : ''}>Publicado ${age(job.days)}</span>${reposts}</p>
     ${fine}
   </li>`;
+}
+
+function showTheme(name: string) {
+  document.documentElement.dataset.theme = name;
+  theme.setAttribute('aria-label', name === 'dark' ? 'Usar modo claro' : 'Usar modo oscuro');
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute(
+      'content',
+      getComputedStyle(document.documentElement).getPropertyValue('--paper').trim(),
+    );
 }
 
 function firstCountry() {
