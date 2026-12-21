@@ -12,7 +12,9 @@
   "scripts": {
     "check": "biome check . && tsc --noEmit",
     "test": "node --test \"src/**/*.test.ts\"",
-    "collect": "node src/cli.ts collect"
+    "collect": "node src/cli.ts collect",
+    "countries": "node src/cli.ts countries",
+    "evaluate": "node scripts/evaluate.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
