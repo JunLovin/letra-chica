@@ -63,7 +63,7 @@ A long-open job is not proof of a ghost job, since some roles hire all year, but
 
 ### Every day
 
-`.github/workflows/daily.yml` runs at 10:23 UTC: it fetches yesterday's history from the repository's `data` release, collects every board, counts the countries and replaces the release's `history.jsonl.gz`, `countries.json` and `jobs.json`. Then `pnpm site` builds the page with the day's data and the workflow publishes it on GitHub Pages. A failed day leaves yesterday's files and page in place.
+`.github/workflows/daily.yml` runs at 10:23 UTC: it fetches yesterday's history from the repository's `data` release, collects every board, counts the countries and replaces the release's `history.jsonl.gz`, `countries.json` and `jobs.json`. Then `pnpm site` builds the page with the day's data and the workflow publishes it on GitHub Pages. A failed day leaves yesterday's files and page in place. Run by hand with `collect` unticked, it only publishes the page again with the last data, which takes about a minute.
 
 ### How often it is right
 
@@ -90,7 +90,7 @@ pnpm site    # builds the page with them into dist/
 
 Pick the country you live in and the page says how many remote jobs take someone from there, as a share of every remote job read, then lists them by company, freshest first. Each job shows how long it has been up, how often it was reposted and the fine print that decided it, with the words that open it to your country marked. A second tab lists the jobs with an office in your country: a job that is not remote counts only where its board places an office, since its description talks about clients, teams and scope far more often than about where you may live.
 
-The page is plain TypeScript with no framework. Its one typeface, Instrument Sans, runs from wide for the headline number to condensed for the fine print.
+The page is plain TypeScript with no framework. Its one typeface, Instrument Sans, runs from wide for the headline number to condensed for the fine print. It follows the system's light or dark mode, and a switch beside the country keeps the reader's choice.
 
 ## Sources
 
