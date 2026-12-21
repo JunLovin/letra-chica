@@ -1,4 +1,4 @@
-import { createReadStream, createWriteStream, mkdirSync, writeFileSync } from 'node:fs';
+import { createReadStream, createWriteStream, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { createInterface } from 'node:readline';
 import { pipeline } from 'node:stream/promises';
@@ -7,6 +7,7 @@ import { createGunzip, createGzip } from 'node:zlib';
 import type { Posting } from './boards.ts';
 import { collect, fetchPatiently } from './collect.ts';
 import { companies, DIRECTORY } from './directory.ts';
+import { daysOpen, type Seen, track } from './history.ts';
 import { reach } from './reach.ts';
 import { type Opening, open, openTo, summarize } from './summary.ts';
 
@@ -14,17 +15,19 @@ const { positionals, values } = parseArgs({
   allowPositionals: true,
   options: {
     postings: { type: 'string', default: 'data/postings.jsonl.gz' },
+    day: { type: 'string', default: new Date().toISOString().slice(0, 10) },
     limit: { type: 'string' },
   },
 });
 
+const HISTORY = 'data/history.jsonl.gz';
 const start = performance.now();
 const [command] = positionals;
 if (command === 'collect') await collectPostings(values.postings, Number(values.limit ?? Infinity));
-else if (command === 'countries') await countCountries(values.postings);
+else if (command === 'countries') await countCountries(values.postings, values.day);
 else {
   console.error('Usage: pnpm collect [--postings=file] [--limit=companies]');
-  console.error('       pnpm countries [--postings=file]');
+  console.error('       pnpm countries [--postings=file] [--day=YYYY-MM-DD]');
   process.exit(1);
 }
 
@@ -68,14 +71,26 @@ async function collectPostings(file: string, limit: number) {
   console.log(`wrote ${file} in ${seconds()} s`);
 }
 
-async function countCountries(file: string) {
+async function countCountries(file: string, day: string) {
   const openings = new Map<string, Opening>();
   let postings = 0;
-  const input = createReadStream(file).pipe(createGunzip());
-  for await (const line of createInterface({ input, crlfDelay: Infinity })) {
-    const posting: Posting = JSON.parse(line);
+  for await (const posting of read<Posting>(file)) {
     open(openings, posting, reach(posting));
     postings++;
+  }
+
+  const history = new Map<string, Seen>();
+  for await (const { key, ...seen } of read<Seen & { key: string }>(HISTORY))
+    history.set(key, seen);
+  track(history, day, openings);
+  const kept = lines(HISTORY);
+  for (const [key, seen] of history) kept.write({ key, ...seen });
+  await kept.close();
+  for (const [key, opening] of openings) {
+    const seen = history.get(key);
+    if (!seen) continue;
+    opening.days = daysOpen(seen, day);
+    opening.reposts = seen.reposts;
   }
   const out = lines('data/open.jsonl.gz');
   for (const { board, evidence, ...opening } of openings.values()) {
@@ -83,7 +98,7 @@ async function countCountries(file: string) {
     if (countries.length) out.write({ ...opening, countries, evidence });
   }
   await out.close();
-  const summary = summarize(postings, openings.values());
+  const summary = { day, ...summarize(postings, openings.values()) };
   writeFileSync('data/countries.json', `${JSON.stringify(summary, null, 2)}\n`);
 
   const names = new Intl.DisplayNames(['es'], { type: 'region' });
@@ -95,9 +110,15 @@ async function countCountries(file: string) {
     ([, a], [, b]) => b.remote - a.remote,
   ))
     console.log(
-      `${names.of(code)?.padEnd(22)} ${String(tally.remote).padStart(6)} remote (${share(tally.remote)})  ${String(tally.local).padStart(5)} local  ${String(tally.companies).padStart(5)} companies`,
+      `${names.of(code)?.padEnd(22)} ${String(tally.remote).padStart(6)} remote (${share(tally.remote)})  ${String(tally.stale).padStart(5)} open 90+ days  ${String(tally.local).padStart(5)} local  ${String(tally.companies).padStart(5)} companies`,
     );
-  console.log(`wrote data/countries.json and data/open.jsonl.gz in ${seconds()} s`);
+  console.log(`wrote data/countries.json, data/open.jsonl.gz and ${HISTORY} in ${seconds()} s`);
+}
+
+async function* read<T>(file: string): AsyncGenerator<T> {
+  if (!existsSync(file)) return;
+  const input = createReadStream(file).pipe(createGunzip());
+  for await (const line of createInterface({ input, crlfDelay: Infinity })) yield JSON.parse(line);
 }
 
 function lines(file: string) {

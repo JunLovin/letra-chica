@@ -6,7 +6,7 @@ A remote job is rarely open to the whole world. Most are remote inside one count
 
 ## Status
 
-Phase 2 of 5: every posting is read, and the countries it is open to are worked out.
+Phase 3 of 5: every posting is read every day, the countries it is open to are worked out, and each job's history is kept.
 
 1. Collect the postings.
 2. Work out the countries each posting is open to.
@@ -38,7 +38,8 @@ A board that is gone answers 404 and is counted as gone; a busy one is asked aga
 ## Countries
 
 ```sh
-pnpm countries
+pnpm countries                    # today
+pnpm countries --day=2026-12-21   # as of another day
 ```
 
 For every posting, Letra Chica works out the countries someone could take it from:
@@ -50,6 +51,16 @@ For every posting, Letra Chica works out the countries someone could take it fro
 Copies of one job, the same company and title, count once.
 
 It writes `data/countries.json`, with the remote jobs open to each of the 19 Spanish- and Portuguese-speaking Latin American countries, the local jobs in it and the companies behind them, and `data/open.jsonl.gz`, every job open to at least one of them, with the places and sentences that decided it.
+
+### History
+
+`pnpm countries` also keeps `data/history.jsonl.gz`: for every job, the day Letra Chica first and last saw it, the date the board first published it, and how many times it came back with a newer date, the old trick of closing a job and posting it again so it looks fresh. A job gone for half a year is forgotten. Each job open to a Latin American country gets the days it has been up, counted from the earlier of its publication and its first sighting, and its reposts; each country gets how many of its remote jobs have been up for more than 90 days.
+
+A long-open job is not proof of a ghost job, since some roles hire all year, but it is worth knowing before spending an evening on a cover letter.
+
+### Every day
+
+`.github/workflows/daily.yml` runs at 10:23 UTC: it fetches yesterday's history from the repository's `data` release, collects every board, counts the countries and replaces the release's `history.jsonl.gz`, `countries.json` and `open.jsonl.gz`. A failed day leaves yesterday's files in place.
 
 ### How often it is right
 
@@ -65,7 +76,7 @@ Precision is what a job seeker relies on: when Letra Chica says a job takes Ecua
 
 ### On 21 December 2026
 
-262,865 postings were 192,769 distinct jobs, 39,609 of them remote. 1,369 remote jobs (3.5%) were open anywhere, and the share open to each country went from 5.6% (Cuba) to 8.0% (Brazil). Ecuador had 2,330 remote jobs open to it, from 455 companies. A few companies post many jobs: Invisible Agency alone had 562 freelance AI-training jobs open anywhere.
+262,865 postings were 192,769 distinct jobs, 39,609 of them remote. 1,369 remote jobs (3.5%) were open anywhere, and the share open to each country went from 5.6% (Cuba) to 8.0% (Brazil). Ecuador had 2,330 remote jobs open to it, from 455 companies. A few companies post many jobs: Invisible Agency alone had 562 freelance AI-training jobs open anywhere. Leaving out the two biggest posters, the remote jobs open to Ecuador had been up for a median of 106 days; 53% for more than 90 days and 29% for more than a year.
 
 ## Sources
 

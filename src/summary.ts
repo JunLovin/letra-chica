@@ -9,9 +9,13 @@ export type Opening = Reach & {
   team: string | undefined;
   url: string;
   published: string | undefined;
+  days: number | undefined;
+  reposts: number;
 };
 
-export type Tally = { remote: number; local: number; companies: number };
+export type Tally = { remote: number; local: number; companies: number; stale: number };
+
+const STALE_DAYS = 90;
 
 export type Summary = {
   postings: number;
@@ -28,7 +32,18 @@ export function open(openings: Map<string, Opening>, posting: Posting, found: Re
   const seen = openings.get(key);
   if (!seen) {
     const { company, title, team, url, published } = posting;
-    openings.set(key, { ...found, evidence, board, company, title, team, url, published });
+    openings.set(key, {
+      ...found,
+      evidence,
+      board,
+      company,
+      title,
+      team,
+      url,
+      published,
+      days: undefined,
+      reposts: 0,
+    });
     return;
   }
   seen.remote ||= found.remote;
@@ -49,7 +64,7 @@ export function summarize(postings: number, openings: Iterable<Opening>) {
     remote: 0,
     anywhere: 0,
     countries: Object.fromEntries(
-      LATAM.map((code) => [code, { remote: 0, local: 0, companies: 0 }]),
+      LATAM.map((code) => [code, { remote: 0, local: 0, companies: 0, stale: 0 }]),
     ),
   };
   for (const opening of openings) {
@@ -61,6 +76,7 @@ export function summarize(postings: number, openings: Iterable<Opening>) {
       if (!tally) continue;
       if (opening.remote) tally.remote++;
       else tally.local++;
+      if (opening.remote && (opening.days ?? 0) > STALE_DAYS) tally.stale++;
       companies.get(code)?.add(opening.board);
     }
   }
