@@ -18,7 +18,7 @@ const PAGE = 30;
 const SHOWN_PER_COMPANY = 3;
 const METHOD = 'https://github.com/JunLovin/letra-chica#how-often-it-is-right';
 
-const data = new URL(import.meta.env.VITE_DATA_URL ?? '/', location.href);
+const data = new URL(import.meta.env.VITE_DATA_URL ?? './', location.href);
 const names = new Intl.DisplayNames(['es'], { type: 'region' });
 const count = new Intl.NumberFormat('es', { useGrouping: 'always' });
 const element = <T extends HTMLElement = HTMLElement>(id: string) =>

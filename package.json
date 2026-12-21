@@ -12,6 +12,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "site": "vite build && cp web/og.png data/jobs.json data/countries.json dist/",
     "check": "biome check . && tsc --noEmit",
     "test": "node --test \"src/**/*.test.ts\" \"web/**/*.test.ts\"",
     "collect": "node src/cli.ts collect",
