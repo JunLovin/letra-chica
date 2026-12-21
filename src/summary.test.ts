@@ -22,6 +22,7 @@ const reach = (remote: boolean, anywhere: boolean, countries: string[]): Reach =
   remote,
   anywhere,
   countries,
+  offices: remote ? [] : countries,
   places: ['Remote'],
   quotes: ['why'],
 });

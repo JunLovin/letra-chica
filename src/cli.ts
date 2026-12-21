@@ -93,34 +93,12 @@ async function countCountries(file: string, day: string) {
     opening.reposts = seen.reposts;
   }
   const jobs = [...openings.values()]
-    .filter((opening) => openTo(opening).length)
-    .map(
-      ({
-        company,
-        title,
-        team,
-        url,
-        days,
-        reposts,
-        remote,
-        anywhere,
-        countries,
-        places,
-        quotes,
-      }) => ({
-        company,
-        title,
-        team,
-        url,
-        days,
-        reposts,
-        remote,
-        anywhere,
-        countries: anywhere ? [] : openTo({ anywhere, countries }),
-        places,
-        quotes,
-      }),
-    );
+    .map(({ board, published, ...job }) => ({
+      ...job,
+      countries: job.anywhere ? [] : openTo(job),
+      offices: openTo({ anywhere: false, countries: job.offices }),
+    }))
+    .filter((job) => (job.remote && (job.anywhere || job.countries.length)) || job.offices.length);
   writeFileSync('data/jobs.json', JSON.stringify(jobs));
   const summary = { day, ...summarize(postings, openings.values()) };
   writeFileSync('data/countries.json', `${JSON.stringify(summary, null, 2)}\n`);

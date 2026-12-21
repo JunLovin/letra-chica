@@ -52,6 +52,7 @@ export function open(openings: Map<string, Opening>, posting: Posting, found: Re
   seen.remote ||= found.remote;
   seen.anywhere ||= found.anywhere;
   seen.countries = [...new Set([...seen.countries, ...found.countries])].sort();
+  seen.offices = [...new Set([...seen.offices, ...found.offices])].sort();
   if (!seen.places.length && !seen.quotes.length) Object.assign(seen, { places, quotes });
   if (Date.parse(posting.published ?? '') < Date.parse(seen.published ?? '')) {
     seen.published = posting.published;
@@ -78,7 +79,8 @@ export function summarize(postings: number, openings: Iterable<Opening>) {
       const tally = summary.countries[code];
       if (!tally) continue;
       if (opening.remote) tally.remote++;
-      else tally.local++;
+      else if (opening.offices.includes(code)) tally.local++;
+      else continue;
       if (opening.remote && (opening.days ?? 0) > STALE_DAYS) tally.stale++;
       companies.get(code)?.add(opening.board);
     }
