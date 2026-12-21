@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Letra Chica: los empleos remotos que de verdad te aceptan</title>
+    <meta
+      name="description"
+      content="Leemos la letra chica de miles de ofertas de empleo remoto para decirte cuáles aceptan a alguien que vive en tu país."
+    />
+    <meta name="theme-color" content="#f3f4ef" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2318204a'/%3E%3Crect x='6' y='13' width='20' height='7' fill='%23e9f542'/%3E%3C/svg%3E"
+    />
+    <script type="module" src="./main.ts"></script>
+  </head>
+  <body>
+    <div class="page">
+      <header class="masthead">
+        <p class="name">Letra Chica</p>
+        <label class="country">
+          Vivo en
+          <select id="country"></select>
+        </label>
+      </header>
+
+      <main>
+        <section class="verdict" aria-live="polite">
+          <h1>
+            <span id="count" class="count">&nbsp;</span>
+            <span id="claim" class="claim">Leyendo la letra chica…</span>
+          </h1>
+          <div id="boxes" class="boxes" role="img"></div>
+          <p id="share" class="share"></p>
+        </section>
+
+        <section class="jobs" aria-label="Ofertas">
+          <div class="filters">
+            <input
+              id="search"
+              class="search"
+              type="search"
+              placeholder="Busca un puesto o una empresa"
+              aria-label="Busca un puesto o una empresa"
+              autocomplete="off"
+            />
+            <fieldset class="kind">
+              <legend class="hidden">Tipo de empleo</legend>
+              <button id="remote" type="button" aria-pressed="true">Remotos</button>
+              <button id="local" type="button" aria-pressed="false">En tu país</button>
+            </fieldset>
+            <label class="recent">
+              <input id="recent" type="checkbox" />
+              Solo los publicados este mes
+            </label>
+          </div>
+          <p id="status" class="status" role="status"></p>
+          <ol id="companies" class="companies"></ol>
+          <button id="more" class="more" type="button" hidden>Mostrar más empresas</button>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <p id="method"></p>
+        <p>
+          Hecho por <a href="https://github.com/JunLovin">Said Ruiz</a>. El
+          <a href="https://github.com/JunLovin/letra-chica">código</a> es abierto. Las ofertas
+          vienen de los tableros públicos de Greenhouse, Lever y Ashby; las empresas, del
+          <a href="https://datahub.io/lastroundai-hiring-data/lastroundai-hiring-data/ats-directory"
+            >directorio de LastRound AI</a
+          >
+          (CC BY 4.0).
+        </p>
+      </footer>
+    </div>
+  </body>
+</html>
