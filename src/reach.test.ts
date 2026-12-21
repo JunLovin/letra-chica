@@ -109,7 +109,18 @@ test('keeps places it cannot name out of Latin America', () => {
 test('counts an office job for the country of the office', () => {
   const found = posting({ places: ['Bogotá, Colombia'], workplace: 'onsite' });
   assert.deepEqual(found.countries, ['CO']);
+  assert.deepEqual(found.offices, ['CO']);
   assert.equal(found.remote, false);
+});
+
+test('keeps the countries a description mentions out of the offices', () => {
+  const found = posting({
+    places: ['London, United Kingdom'],
+    workplace: 'onsite',
+    text: 'You will be based in London and work with candidates based in Latin America.',
+  });
+  assert.deepEqual(found.offices, ['GB']);
+  assert.ok(found.countries.includes('EC'));
 });
 
 test('reads small towns that share a name with a country as towns', () => {

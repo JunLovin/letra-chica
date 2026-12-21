@@ -28,13 +28,16 @@ export type Summary = {
 export function open(openings: Map<string, Opening>, posting: Posting, found: Reach) {
   const board = `${posting.vendor}/${posting.board}`;
   const key = `${board}/${posting.title.toLowerCase().replace(/\s+/g, ' ').trim()}`;
-  const evidence = openTo(found).length ? found.evidence : [];
+  const shown = openTo(found).length > 0;
+  const places = shown ? found.places : [];
+  const quotes = shown ? found.quotes : [];
   const seen = openings.get(key);
   if (!seen) {
     const { company, title, team, url, published } = posting;
     openings.set(key, {
       ...found,
-      evidence,
+      places,
+      quotes,
       board,
       company,
       title,
@@ -49,7 +52,8 @@ export function open(openings: Map<string, Opening>, posting: Posting, found: Re
   seen.remote ||= found.remote;
   seen.anywhere ||= found.anywhere;
   seen.countries = [...new Set([...seen.countries, ...found.countries])].sort();
-  if (!seen.evidence.length) seen.evidence = evidence;
+  seen.offices = [...new Set([...seen.offices, ...found.offices])].sort();
+  if (!seen.places.length && !seen.quotes.length) Object.assign(seen, { places, quotes });
   if (Date.parse(posting.published ?? '') < Date.parse(seen.published ?? '')) {
     seen.published = posting.published;
     seen.url = posting.url;
@@ -75,7 +79,8 @@ export function summarize(postings: number, openings: Iterable<Opening>) {
       const tally = summary.countries[code];
       if (!tally) continue;
       if (opening.remote) tally.remote++;
-      else tally.local++;
+      else if (opening.offices.includes(code)) tally.local++;
+      else continue;
       if (opening.remote && (opening.days ?? 0) > STALE_DAYS) tally.stale++;
       companies.get(code)?.add(opening.board);
     }

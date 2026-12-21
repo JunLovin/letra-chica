@@ -6,7 +6,7 @@ A remote job is rarely open to the whole world. Most are remote inside one count
 
 ## Status
 
-Phase 3 of 5: every posting is read every day, the countries it is open to are worked out, and each job's history is kept.
+Phase 4 of 5: every posting is read every day, the countries it is open to are worked out, each job's history is kept, and a page shows the jobs open to your country.
 
 1. Collect the postings.
 2. Work out the countries each posting is open to.
@@ -50,7 +50,7 @@ For every posting, Letra Chica works out the countries someone could take it fro
 
 Copies of one job, the same company and title, count once.
 
-It writes `data/countries.json`, with the remote jobs open to each of the 19 Spanish- and Portuguese-speaking Latin American countries, the local jobs in it and the companies behind them, and `data/open.jsonl.gz`, every job open to at least one of them, with the places and sentences that decided it.
+It writes `data/countries.json`, with the remote jobs open to each of the 19 Spanish- and Portuguese-speaking Latin American countries, the office jobs in it and the companies behind them, and `data/jobs.json`, every job open to at least one of them, with the places and sentences that decided it.
 
 ### History
 
@@ -60,7 +60,7 @@ A long-open job is not proof of a ghost job, since some roles hire all year, but
 
 ### Every day
 
-`.github/workflows/daily.yml` runs at 10:23 UTC: it fetches yesterday's history from the repository's `data` release, collects every board, counts the countries and replaces the release's `history.jsonl.gz`, `countries.json` and `open.jsonl.gz`. A failed day leaves yesterday's files in place.
+`.github/workflows/daily.yml` runs at 10:23 UTC: it fetches yesterday's history from the repository's `data` release, collects every board, counts the countries and replaces the release's `history.jsonl.gz`, `countries.json` and `jobs.json`. A failed day leaves yesterday's files in place.
 
 ### How often it is right
 
@@ -78,6 +78,17 @@ Precision is what a job seeker relies on: when Letra Chica says a job takes Ecua
 
 262,865 postings were 192,769 distinct jobs, 39,609 of them remote. 1,369 remote jobs (3.5%) were open anywhere, and the share open to each country went from 5.6% (Cuba) to 8.0% (Brazil). Ecuador had 2,330 remote jobs open to it, from 455 companies. A few companies post many jobs: Invisible Agency alone had 562 freelance AI-training jobs open anywhere. Leaving out the two biggest posters, the remote jobs open to Ecuador had been up for a median of 106 days; 53% for more than 90 days and 29% for more than a year.
 
+## The page
+
+```sh
+pnpm dev     # reads data/countries.json and data/jobs.json
+pnpm build   # VITE_DATA_URL=https://… points the page at the published data
+```
+
+Pick the country you live in and the page says how many remote jobs take someone from there, as a share of every remote job read, then lists them by company, freshest first. Each job shows how long it has been up, how often it was reposted and the fine print that decided it, with the words that open it to your country marked. A second tab lists the jobs with an office in your country: a job that is not remote counts only where its board places an office, since its description talks about clients, teams and scope far more often than about where you may live.
+
+The page is plain TypeScript with no framework. Its one typeface, Instrument Sans, runs from wide for the headline number to condensed for the fine print.
+
 ## Sources
 
 - [ATS company directory](https://datahub.io/lastroundai-hiring-data/lastroundai-hiring-data/ats-directory) by LastRound AI, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): the companies and the job boards they use.
@@ -88,6 +99,7 @@ Precision is what a job seeker relies on: when Letra Chica says a job takes Ecua
 ```sh
 pnpm check      # Biome and TypeScript
 pnpm test       # node --test
+pnpm build      # the page, into dist/
 pnpm evaluate   # the country rules against the labeled postings; needs data/postings.jsonl.gz
 ```
 
