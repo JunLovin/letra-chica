@@ -1,0 +1,22 @@
+{
+  "name": "letra-chica",
+  "version": "0.1.0",
+  "description": "Which remote jobs you can take from your country, read from public job boards",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "packageManager": "pnpm@11.3.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "check": "biome check . && tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "collect": "node src/cli.ts collect"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "^24.19.5",
+    "typescript": "7.0.2"
+  }
+}
