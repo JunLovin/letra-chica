@@ -6,7 +6,7 @@ A remote job is rarely open to the whole world. Most are remote inside one count
 
 ## Status
 
-Phase 1 of 5: the collector, which reads every posting into one file.
+Phase 2 of 5: every posting is read, and the countries it is open to are worked out.
 
 1. Collect the postings.
 2. Work out the countries each posting is open to.
@@ -35,6 +35,38 @@ It writes `data/postings.jsonl.gz`, one posting per line:
 
 A board that is gone answers 404 and is counted as gone; a busy one is asked again up to five times, waiting as long as it asks, and boards still busy after that are read once more, one at a time, at the end.
 
+## Countries
+
+```sh
+pnpm countries
+```
+
+For every posting, Letra Chica works out the countries someone could take it from:
+
+- **Places.** The board's locations, the title when it says remote, and any `Location:` line in the description. Country names in English, Spanish and Portuguese, the larger Latin American cities, US states and regions (LATAM, South America, the Americas, AMER, EMEA) are recognised. "US" is read only in capitals, so "join us" stays a pronoun.
+- **Sentences about where people live or are hired.** "Must be based in", "open to candidates in", "we can hire in the following countries:" and the list under it. Sentences about pay, benefits, customers, markets, past experience, the company, where today's team sits, awards, export controls and legal notices are skipped. A list that is mostly towns is skipped too, so a "Peru" among Indiana towns stays a town.
+- **Putting them together.** When the description names countries inside a region the location gives ("Remote - LATAM", then "we hire in Brazil, Mexico and Colombia"), the countries win. "Worldwide" counts unless the description restricts it. A region that only groups offices ("Americas" above "Century City") is ignored. A job placed only in a region is remote unless the board says hybrid or onsite.
+
+Copies of one job, the same company and title, count once.
+
+It writes `data/countries.json`, with the remote jobs open to each of the 19 Spanish- and Portuguese-speaking Latin American countries, the local jobs in it and the companies behind them, and `data/open.jsonl.gz`, every job open to at least one of them, with the places and sentences that decided it.
+
+### How often it is right
+
+`pnpm evaluate` compares the rules with 420 postings labeled one by one in `eval/labels.jsonl`: for each, the Latin American countries it is open to, and whether a careful reader could label it differently. The labels were written by a language model that read each full posting against written rules and never saw Letra Chica's rules. The rules were tuned on 300 of them; the other 120 were drawn afterwards and measured once:
+
+| On 120 postings never used for tuning       | Precision        | Recall |
+| ------------------------------------------- | ---------------- | ------ |
+| Open to at least one Latin American country | 97.1% (34 of 35) | 89.5%  |
+| Each country a posting is open to           | 99.7%            | 85.3%  |
+| Open to Ecuador                             | 100%             | 85.7%  |
+
+Precision is what a job seeker relies on: when Letra Chica says a job takes Ecuador, it does. It misses about one open job in seven instead, mostly postings that say so in an unusual way, such as "we hire globally" next to a single country, or a company-wide list of countries that one posting narrows to California. Errors found in that set were fixed afterwards, so its current scores are higher and no longer independent.
+
+### On 21 December 2026
+
+262,865 postings were 192,769 distinct jobs, 39,609 of them remote. 1,369 remote jobs (3.5%) were open anywhere, and the share open to each country went from 5.6% (Cuba) to 8.0% (Brazil). Ecuador had 2,330 remote jobs open to it, from 455 companies. A few companies post many jobs: Invisible Agency alone had 562 freelance AI-training jobs open anywhere.
+
 ## Sources
 
 - [ATS company directory](https://datahub.io/lastroundai-hiring-data/lastroundai-hiring-data/ats-directory) by LastRound AI, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): the companies and the job boards they use.
@@ -43,8 +75,9 @@ A board that is gone answers 404 and is counted as gone; a busy one is asked aga
 ## Develop
 
 ```sh
-pnpm check    # Biome and TypeScript
-pnpm test     # node --test
+pnpm check      # Biome and TypeScript
+pnpm test       # node --test
+pnpm evaluate   # the country rules against the labeled postings; needs data/postings.jsonl.gz
 ```
 
 ## License
