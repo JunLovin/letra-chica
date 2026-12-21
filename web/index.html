@@ -29,16 +29,27 @@
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2318204a'/%3E%3Crect x='6' y='13' width='20' height='7' fill='%23e9f542'/%3E%3C/svg%3E"
     />
+    <script>
+      document.documentElement.dataset.theme =
+        localStorage.getItem('theme') ??
+        (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    </script>
     <script type="module" src="./main.ts"></script>
   </head>
   <body>
     <div class="page">
       <header class="masthead">
         <p class="name">Letra Chica</p>
-        <label class="country">
-          Vivo en
-          <select id="country"></select>
-        </label>
+        <div class="tools">
+          <label class="country">
+            Vivo en
+            <select id="country"></select>
+          </label>
+          <button id="theme" class="theme" type="button" aria-label="Usar modo oscuro">
+            <svg class="moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></svg>
+            <svg class="sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="4" /><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" /></svg>
+          </button>
+        </div>
       </header>
 
       <main>
