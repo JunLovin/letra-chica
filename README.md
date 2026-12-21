@@ -90,7 +90,7 @@ pnpm site    # builds the page with them into dist/
 
 Pick the country you live in and the page says how many remote jobs take someone from there, as a share of every remote job read, then lists them by company, freshest first. Each job shows how long it has been up, how often it was reposted and the fine print that decided it, with the words that open it to your country marked. A second tab lists the jobs with an office in your country: a job that is not remote counts only where its board places an office, since its description talks about clients, teams and scope far more often than about where you may live.
 
-The page is plain TypeScript with no framework. Its one typeface, Instrument Sans, runs from wide for the headline number to condensed for the fine print. It follows the system's light or dark mode, and a switch beside the country keeps the reader's choice.
+The page is plain TypeScript with no framework. Its one typeface, Instrument Sans, runs from wide for the headline number to condensed for the fine print. It follows the system's light or dark mode, and a switch beside the country keeps the reader's choice. Visits are counted with Cloudflare Web Analytics, which sets no cookies.
 
 ## Sources
 
