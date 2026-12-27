@@ -79,7 +79,7 @@ Precision is what a job seeker relies on: when Letra Chica says a job takes Ecua
 
 ### On 21 December 2026
 
-262,865 postings were 192,769 distinct jobs, 39,609 of them remote. 1,369 remote jobs (3.5%) were open anywhere, and the share open to each country went from 5.6% (Cuba) to 8.0% (Brazil). Ecuador had 2,330 remote jobs open to it, from 455 companies. A few companies post many jobs: Invisible Agency alone had 562 freelance AI-training jobs open anywhere. Leaving out the two biggest posters, the remote jobs open to Ecuador had been up for a median of 106 days; 53% for more than 90 days and 29% for more than a year.
+262,865 postings were 192,769 distinct jobs, 39,609 of them remote. 1,369 remote jobs (3.5%) were open anywhere, and the share open to each country went from 5.6% (Cuba) to 8.0% (Brazil). Ecuador had 2,330 remote jobs open to it, from 455 companies. A few companies post many jobs: Invisible Agency alone had 562 freelance AI-training jobs open anywhere. Leaving out Invisible Agency, the remote jobs open to Ecuador had been up for a median of 106 days; 53% for more than 90 days and 29% for more than a year.
 
 ## The page
 
