@@ -90,6 +90,48 @@ test('tells open to anywhere from anywhere in one country', () => {
   assert.deepEqual(country.countries, ['US']);
 });
 
+test('takes "global" and "international" as anywhere only beside remote work or hiring', () => {
+  for (const place of [
+    'Global',
+    'International',
+    'Distributed, Global',
+    'Remote - Global - Eastern Time Zone',
+    'Remote - International (Contractor)',
+    'This is a globally remote role.',
+  ])
+    assert.equal(posting({ places: [place] }).anywhere, true, place);
+  assert.equal(
+    posting({ text: 'We recruit on a global basis and set a high standard.' }).anywhere,
+    true,
+  );
+
+  for (const place of [
+    'Hillel International',
+    'MoneyHero Global Limited',
+    'Global HQ',
+    '0763||International Dr - Orlando - FL - Dispensary',
+    'Daily onsite presence at our San Jose headquarters plus <10% of domestic and international travel.',
+  ])
+    assert.equal(posting({ places: ['Chicago, IL', place] }).anywhere, false, place);
+  for (const text of [
+    'Residence near a major metropolitan area with an international airport.',
+    'We hire based on talent, and we’re proud of our global perspective.',
+    'Remote from home, with international travel twice a year.',
+  ])
+    assert.equal(posting({ text }).anywhere, false, text);
+});
+
+test('does not take anywhere in a smaller area as anywhere', () => {
+  for (const place of [
+    'Anywhere in Québec',
+    'Anywhere from NY to DC',
+    'Remote, based anywhere in the West or Mountain West Regions',
+    'Open to any location across the Davidson footprint',
+  ])
+    assert.equal(posting({ places: [place] }).anywhere, false, place);
+  assert.equal(posting({ places: ['Remote (Anywhere in the world)'] }).anywhere, true);
+});
+
 test('reads a region in the title only when the title says remote', () => {
   assert.deepEqual(
     posting({ title: 'Customer Success Manager, LATAM', places: ['Mexico'] }).countries,
