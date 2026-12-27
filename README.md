@@ -107,6 +107,10 @@ pnpm site       # the page with today's data and its sharing image, ready to pub
 pnpm evaluate   # the country rules against the labeled postings; needs data/postings.jsonl.gz
 ```
 
+## How it was built
+
+I built Letra Chica with [Claude Code](https://claude.com/claude-code). The labeled postings in [How often it is right](#how-often-it-is-right) are how I check its rules.
+
 ## License
 
 [MIT](LICENSE)
