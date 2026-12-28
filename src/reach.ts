@@ -13,7 +13,10 @@ export type Reach = {
 const REMOTE =
   /\b(remote(ly)?|remoto|remota|teletrabajo|work from home|wfh|home[ -]based|distributed|anywhere|worldwide|world ?wide)\b/;
 const ANYWHERE =
-  /\b(anywhere|worldwide|world ?wide|global(ly)?|international(ly)?|any (country|location|time ?zone)|regardless of (your )?location|cualquier (lugar|pais|parte)|qualquer (lugar|pais))\b/;
+  /\b(worldwide|world ?wide|regardless of (your )?location|cualquier (lugar|pais|parte)|qualquer (lugar|pais)|(anywhere|any (country|location|time ?zone))(?! (in|within|across|from|between) (?!(the )?(whole |entire )?(world|globe)\b)))\b/;
+const GLOBAL = /\b(global|international)(ly)?\b/;
+const GLOBAL_WORK =
+  /\b(remote(ly)?|distributed|home[ -]based)\W+((global|international)ly|(global|international)(?! \w))\b|\b(global|international)(ly)?\W+(remote|distributed|home[ -]based|based)\b|\b(hir(e|es|ing)|recruit\w*) (\w+ ){0,3}(globally|internationally|global basis)\b/;
 const VAGUE =
   /\b(remote(ly)?|remoto|remota|teletrabajo|hybrid|hibrido|on-?site|presencial|in[ -]office|office|distributed|flexible|home|based|work from home|wfh|anywhere|worldwide|world ?wide|global(ly)?|international|multiple|various|locations?|any|full[ -]time|part[ -]time|contract|tbd|first|friendly|preferred|only|or|and|n\/a)\b/g;
 const INTENT =
@@ -52,8 +55,8 @@ export function reach(posting: Pick<Posting, 'title' | 'places' | 'workplace' | 
     for (const code of named) if (code !== ELSEWHERE) offices.add(code);
     if (named.length + wider.length) for (const code of [...named, ...wider]) fromPlaces.add(code);
     else if (grouping && region.length) continue;
-    else if (ANYWHERE.test(plain)) anywherePlaces = true;
-    else if (/[a-z]{2}/.test(plain.replace(VAGUE, ''))) fromPlaces.add(ELSEWHERE);
+    else if (opensAnywhere(plain) || (isVague(plain) && GLOBAL.test(plain))) anywherePlaces = true;
+    else if (!isVague(plain)) fromPlaces.add(ELSEWHERE);
     else continue;
     places.add(place);
   }
@@ -69,7 +72,7 @@ export function reach(posting: Pick<Posting, 'title' | 'places' | 'workplace' | 
   for (const sentence of statements(lines)) {
     const found = countriesIn(sentence);
     if (found.length) for (const code of found) fromText.add(code);
-    else if (ANYWHERE.test(normal(sentence))) anywhereText = true;
+    else if (opensAnywhere(normal(sentence))) anywhereText = true;
     else continue;
     quotes.add(sentence.trim());
   }
@@ -92,6 +95,14 @@ export function reach(posting: Pick<Posting, 'title' | 'places' | 'workplace' | 
     places: [...places].slice(0, 4),
     quotes: [...quotes].map((quote) => quote.slice(0, 280)).slice(0, 3),
   };
+}
+
+function opensAnywhere(plain: string) {
+  return ANYWHERE.test(plain) || GLOBAL_WORK.test(plain);
+}
+
+function isVague(plain: string) {
+  return !/[a-z]{2}/.test(plain.replace(VAGUE, ''));
 }
 
 function locationLines(lines: string[]) {

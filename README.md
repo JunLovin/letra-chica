@@ -49,7 +49,7 @@ For every posting, Letra Chica works out the countries someone could take it fro
 
 - **Places.** The board's locations, the title when it says remote, and any `Location:` line in the description. Country names in English, Spanish and Portuguese, the larger Latin American cities, US states and regions (LATAM, South America, the Americas, AMER, EMEA) are recognised. "US" is read only in capitals, so "join us" stays a pronoun.
 - **Sentences about where people live or are hired.** "Must be based in", "open to candidates in", "we can hire in the following countries:" and the list under it. Sentences about pay, benefits, customers, markets, past experience, the company, where today's team sits, awards, export controls and legal notices are skipped. A list that is mostly towns is skipped too, so a "Peru" among Indiana towns stays a town.
-- **Putting them together.** When the description names countries inside a region the location gives ("Remote - LATAM", then "we hire in Brazil, Mexico and Colombia"), the countries win. "Worldwide" counts unless the description restricts it. A region that only groups offices ("Americas" above "Century City") is ignored. A job placed only in a region is remote unless the board says hybrid or onsite.
+- **Putting them together.** When the description names countries inside a region the location gives ("Remote - LATAM", then "we hire in Brazil, Mexico and Colombia"), the countries win. "Worldwide" counts unless the description restricts it. "Global" and "international" count only as a whole place or beside remote work or hiring, since they also name companies, streets and trips. A region that only groups offices ("Americas" above "Century City") is ignored. A job placed only in a region is remote unless the board says hybrid or onsite.
 
 Copies of one job, the same company and title, count once.
 
@@ -79,7 +79,7 @@ Precision is what a job seeker relies on: when Letra Chica says a job takes Ecua
 
 ### On 21 December 2026
 
-262,865 postings were 192,769 distinct jobs, 39,609 of them remote. 1,369 remote jobs (3.5%) were open anywhere, and the share open to each country went from 5.6% (Cuba) to 8.0% (Brazil). Ecuador had 2,330 remote jobs open to it, from 455 companies. A few companies post many jobs: Invisible Agency alone had 562 freelance AI-training jobs open anywhere. Leaving out the two biggest posters, the remote jobs open to Ecuador had been up for a median of 106 days; 53% for more than 90 days and 29% for more than a year.
+262,865 postings were 192,769 distinct jobs, 39,609 of them remote. 1,369 remote jobs (3.5%) were open anywhere, and the share open to each country went from 5.6% (Cuba) to 8.0% (Brazil). Ecuador had 2,330 remote jobs open to it, from 455 companies. A few companies post many jobs: Invisible Agency alone had 562 freelance AI-training jobs open anywhere. Leaving out Invisible Agency, the remote jobs open to Ecuador had been up for a median of 106 days; 53% for more than 90 days and 29% for more than a year.
 
 ## The page
 
